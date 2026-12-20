@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Météo Avully &amp; Genève — Kobo Nia</title>
+  <style type="text/css">
+    * {
+      -webkit-box-sizing: border-box;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      background-color: #FFFFFF;
+      color: #000000;
+      font-family: Arial, Helvetica, "DejaVu Sans", sans-serif;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 758px;
+      margin: 0 auto;
+      padding: 16px 20px 14px 20px;
+      background-color: #FFFFFF;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      border-spacing: 0;
+    }
+
+    /* En-tête (date + bouton Actualiser) */
+    .header-wrap {
+      padding-bottom: 10px;
+    }
+
+    .header-left {
+      vertical-align: middle;
+      text-align: left;
+      width: 56%;
+    }
+
+    .header-right {
+      vertical-align: middle;
+      text-align: right;
+      width: 44%;
+    }
+
+    .city-heading {
+      font-size: 32px;
+      font-weight: bold;
+      line-height: 1.05;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #000000;
+    }
+
+    .current-date {
+      font-size: 18px;
+      font-weight: bold;
+      color: #222222;
+      margin-top: 4px;
+    }
+
+    .refresh-btn {
+      display: inline-block;
+      background-color: #FFFFFF;
+      color: #000000;
+      text-decoration: none;
+      border: 2px solid #000000;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-family: Arial, Helvetica, "DejaVu Sans", sans-serif;
+      font-size: 17px;
+      font-weight: bold;
+      line-height: 1.1;
+      cursor: pointer;
+      vertical-align: middle;
+      -webkit-tap-highlight-color: rgba(0, 0, 0, 0.2);
+    }
+
+    .refresh-btn:active {
+      background-color: #000000;
+      color: #FFFFFF;
+    }
+
+    .refresh-icon {
+      display: inline-block;
+      vertical-align: -2px;
+      margin-right: 6px;
+    }
+
+    .status-line {
+      font-size: 14px;
+      font-weight: bold;
+      color: #222222;
+      margin-top: 6px;
+      line-height: 1.2;
+    }
+
+    .status-offline {
+      display: inline-block;
+      background-color: #000000;
+      color: #FFFFFF;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+
+    /* Barre tactile pleine largeur pour changer de commune (Avully / Genève) */
+    .switcher-wrap {
+      margin-bottom: 12px;
+    }
+
+    .switcher-table {
+      width: 100%;
+      table-layout: fixed;
+      border: 3px solid #000000;
+    }
+
+    .switcher-cell {
+      width: 50%;
+      padding: 0;
+      border-right: 3px solid #000000;
+    }
+
+    .switcher-cell-last {
+      border-right: none;
+    }
+
+    .city-tab {
+      display: block;
+      width: 100%;
+      padding: 13px 8px;
+      text-align: center;
+      text-decoration: none;
+      font-family: Arial, Helvetica, "DejaVu Sans", sans-serif;
+      font-size: 21px;
+      font-weight: bold;
+      line-height: 1.1;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      background-color: #FFFFFF;
+      color: #000000;
+      cursor: pointer;
+      -webkit-tap-highlight-color: rgba(0, 0, 0, 0.25);
+    }
+
+    .city-tab-active {
+      background-color: #000000;
+      color: #FFFFFF;
+    }
+
+    .city-tab-temp {
+      font-size: 19px;
+      font-weight: bold;
+      letter-spacing: 0;
+      margin-left: 6px;
+    }
+
+    /* Section météo actuelle (Hero) */
+    .hero-wrap {
+      height: 198px;
+      margin-bottom: 10px;
+    }
+
+    .hero-table {
+      height: 198px;
+      table-layout: fixed;
+    }
+
+    .hero-icon-cell {
+      width: 34%;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    .hero-info-cell {
+      width: 66%;
+      vertical-align: middle;
+      text-align: left;
+      padding-left: 12px;
+    }
+
+    .hero-temp {
+      font-size: 112px;
+      font-weight: bold;
+      line-height: 0.94;
+      letter-spacing: -4px;
+      margin: 0;
+      padding: 0;
+    }
+
+    .hero-temp-unit {
+      font-size: 56px;
+      font-weight: bold;
+      letter-spacing: 0;
+      vertical-align: top;
+      line-height: 1.25;
+      margin-left: 2px;
+    }
+
+    .hero-desc {
+      font-size: 28px;
+      font-weight: bold;
+      line-height: 1.15;
+      color: #000000;
+      margin: 8px 0 0 0;
+      padding: 0;
+    }
+
+    /* Bandeau des 4 métriques du jour */
+    .metrics-wrap {
+      border-top: 3px solid #000000;
+      border-bottom: 3px solid #000000;
+      margin-bottom: 16px;
+    }
+
+    .metrics-table {
+      table-layout: fixed;
+    }
+
+    .metric-cell {
+      width: 25%;
+      text-align: center;
+      vertical-align: middle;
+      padding: 11px 4px;
+      border-right: 2px solid #000000;
+    }
+
+    .metric-cell-last {
+      border-right: none;
+    }
+
+    .metric-label {
+      font-size: 13px;
+      font-weight: bold;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: #333333;
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-size: 25px;
+      font-weight: bold;
+      line-height: 1.1;
+      color: #000000;
+      white-space: nowrap;
+    }
+
+    /* Titres de section */
+    .section-title {
+      font-size: 15px;
+      font-weight: bold;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: #000000;
+      border-bottom: 2px solid #000000;
+      padding-bottom: 4px;
+      margin: 0 0 10px 0;
+    }
+
+    /* Prévisions prochaines heures */
+    .hourly-wrap {
+      margin-bottom: 18px;
+    }
+
+    .hourly-table {
+      table-layout: fixed;
+      border: 2px solid #000000;
+    }
+
+    .hourly-cell {
+      width: 25%;
+      text-align: center;
+      vertical-align: top;
+      padding: 10px 4px 9px 4px;
+      border-right: 2px solid #000000;
+    }
+
+    .hourly-cell-last {
+      border-right: none;
+    }
+
+    .hourly-time {
+      font-size: 22px;
+      font-weight: bold;
+      line-height: 1.1;
+      color: #000000;
+    }
+
+    .hourly-offset {
+      font-size: 13px;
+      font-weight: bold;
+      color: #444444;
+      margin-top: 2px;
+    }
+
+    .hourly-icon {
+      height: 54px;
+      margin: 7px 0 5px 0;
+      text-align: center;
+    }
+
+    .hourly-temp {
+      font-size: 26px;
+      font-weight: bold;
+      line-height: 1.1;
+      color: #000000;
+    }
+
+    .hourly-rain {
+      font-size: 15px;
+      font-weight: bold;
+      color: #222222;
+      margin-top: 5px;
+    }
+
+    /* Prévisions 3 prochains jours (largeurs fluides en % pour zéro coupure à droite) */
+    .daily-wrap {
+      margin-bottom: 0;
+    }
+
+    .daily-table {
+      table-layout: fixed;
+    }
+
+    .daily-row td {
+      height: 68px;
+      vertical-align: middle;
+      border-bottom: 2px solid #CCCCCC;
+      padding: 3px 0;
+    }
+
+    .daily-row-last td {
+      border-bottom: none;
+    }
+
+    .daily-day-cell {
+      width: 22%;
+      text-align: left;
+    }
+
+    .daily-day-name {
+      font-size: 21px;
+      font-weight: bold;
+      color: #000000;
+      line-height: 1.15;
+    }
+
+    .daily-day-date {
+      font-size: 14px;
+      font-weight: bold;
+      color: #444444;
+      margin-top: 2px;
+    }
+
+    .daily-icon-cell {
+      width: 11%;
+      text-align: center;
+    }
+
+    .daily-desc-cell {
+      width: 33%;
+      text-align: left;
+      padding-left: 6px;
+      font-size: 18px;
+      font-weight: bold;
+      color: #111111;
+      line-height: 1.15;
+    }
+
+    .daily-rain-cell {
+      width: 14%;
+      text-align: right;
+      font-size: 17px;
+      font-weight: bold;
+      color: #222222;
+      white-space: nowrap;
+    }
+
+    .daily-temp-cell {
+      width: 20%;
+      text-align: right;
+      font-size: 22px;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    .temp-min {
+      color: #444444;
+    }
+
+    .temp-sep {
+      color: #666666;
+      padding: 0 2px;
+    }
+
+    .temp-max {
+      color: #000000;
+    }
+
+    .rain-drop-inline {
+      display: inline-block;
+      vertical-align: -2px;
+      margin-right: 3px;
+    }
+
+    /* État initial de chargement / erreur sans données */
+    .empty-banner {
+      display: none;
+      margin-top: 180px;
+      text-align: center;
+      border: 3px solid #000000;
+      padding: 32px 24px;
+    }
+
+    .empty-title {
+      font-size: 28px;
+      font-weight: bold;
+      margin-bottom: 12px;
+    }
+
+    .empty-sub {
+      font-size: 19px;
+      font-weight: bold;
+      color: #333333;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <!-- En-tête -->
+    <div class="header-wrap">
+      <table>
+        <tr>
+          <td class="header-left">
+            <div id="city-heading" class="city-heading">AVULLY</div>
+            <div id="current-date" class="current-date">Chargement…</div>
+          </td>
+          <td class="header-right">
+            <a id="refresh-btn" class="refresh-btn" href="#refresh">
+              <span class="refresh-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+                  <polyline points="21 3 21 9 15 9"></polyline>
+                </svg>
+              </span><span id="refresh-label">Actualiser</span>
+            </a>
+            <div id="status-line" class="status-line">Initialisation…</div>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- Barre tactile pleine largeur pour basculer Avully / Genève -->
+    <div class="switcher-wrap">
+      <table class="switcher-table">
+        <tr>
+          <td class="switcher-cell">
+            <a id="city-tab-0" class="city-tab city-tab-active" href="#avully">AVULLY</a>
+          </td>
+          <td class="switcher-cell switcher-cell-last">
+            <a id="city-tab-1" class="city-tab" href="#geneve">GENÈVE</a>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- Bannière affichée uniquement tant qu'aucune donnée n'a encore été chargée -->
+    <div id="empty-banner" class="empty-banner">
+      <div id="empty-title" class="empty-title">Chargement de la météo…</div>
+      <div id="empty-sub" class="empty-sub">Connexion à Open-Meteo pour Avully et Genève</div>
+    </div>
+
+    <!-- Contenu principal météo -->
+    <div id="weather-content">
+      <!-- Météo actuelle -->
+      <div class="hero-wrap">
+        <table class="hero-table">
+          <tr>
+            <td id="hero-icon" class="hero-icon-cell"></td>
+            <td class="hero-info-cell">
+              <div class="hero-temp"><span id="current-temp">--</span><span class="hero-temp-unit">°C</span></div>
+              <div id="current-desc" class="hero-desc">Chargement…</div>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- 4 indicateurs clés du jour -->
+      <div class="metrics-wrap">
+        <table class="metrics-table">
+          <tr>
+            <td class="metric-cell">
+              <div class="metric-label">Ressenti</div>
+              <div id="metric-feels" class="metric-value">--°C</div>
+            </td>
+            <td class="metric-cell">
+              <div class="metric-label">Min / Max</div>
+              <div id="metric-minmax" class="metric-value">--° / --°</div>
+            </td>
+            <td class="metric-cell">
+              <div id="metric-wind-label" class="metric-label">Vent</div>
+              <div id="metric-wind" class="metric-value">-- km/h</div>
+            </td>
+            <td class="metric-cell metric-cell-last">
+              <div class="metric-label">Pluie</div>
+              <div id="metric-rain" class="metric-value">-- %</div>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- Prévisions prochaines heures -->
+      <div class="hourly-wrap">
+        <div class="section-title">Prochaines heures</div>
+        <div id="hourly-container"></div>
+      </div>
+
+      <!-- Prévisions 3 prochains jours -->
+      <div class="daily-wrap">
+        <div class="section-title">3 prochains jours</div>
+        <div id="daily-container"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="text/javascript">
+    (function () {
+      'use strict';
+
+      /* ==============================================================
+         CONFIGURATION (modifiable facilement pour changer de communes)
+         ============================================================== */
+      var CONFIG = {
+        locations: [
+          { name: 'Avully', latitude: 46.1700, longitude: 6.0010 },
+          { name: 'Genève', latitude: 46.2044, longitude: 6.1432 }
+        ],
+        timezone: 'Europe/Zurich',
+        refreshIntervalMs: 1800000, /* 30 minutes */
+        requestTimeoutMs: 15000     /* 15 secondes */
+      };
+
+      /* Constantes de localisation française (sans Intl, 100% ES5) */
+      var DAYS_FR = [
+        'Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'
+      ];
+      var MONTHS_FR = [
+        'janvier', 'février', 'mars', 'avril', 'mai', 'juin',
+        'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'
+      ];
+      var MONTHS_SHORT_FR = [
+        'janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin',
+        'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'
+      ];
+      var WIND_DIRS_FR = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
+
+      /* État en mémoire (léger pour les 256 Mo de RAM de la Kobo) */
+      var activeLocationIdx = 0; /* 0 = Avully par défaut */
+      var cachedLocationsData = [];
+      var hasLoadedData = false;
+      var lastSuccessTimeStr = '';
+      var isRequestInFlight = false;
+
+      /* Références DOM statiques mises en cache une seule fois au démarrage */
+      var dom = {
+        cityHeading: document.getElementById('city-heading'),
+        currentDate: document.getElementById('current-date'),
+        cityTab0: document.getElementById('city-tab-0'),
+        cityTab1: document.getElementById('city-tab-1'),
+        refreshBtn: document.getElementById('refresh-btn'),
+        refreshLabel: document.getElementById('refresh-label'),
+        statusLine: document.getElementById('status-line'),
+        emptyBanner: document.getElementById('empty-banner'),
+        emptyTitle: document.getElementById('empty-title'),
+        emptySub: document.getElementById('empty-sub'),
+        weatherContent: document.getElementById('weather-content'),
+        heroIcon: document.getElementById('hero-icon'),
+        currentTemp: document.getElementById('current-temp'),
+        currentDesc: document.getElementById('current-desc'),
+        metricFeels: document.getElementById('metric-feels'),
+        metricMinMax: document.getElementById('metric-minmax'),
+        metricWindLabel: document.getElementById('metric-wind-label'),
+        metricWind: document.getElementById('metric-wind'),
+        metricRain: document.getElementById('metric-rain'),
+        hourlyContainer: document.getElementById('hourly-container'),
+        dailyContainer: document.getElementById('daily-container')
+      };
+
+      var tabElements = [dom.cityTab0, dom.cityTab1];
+
+      /* ==============================================================
+         UTILITAIRES ES5
+         ============================================================== */
+      function pad2(num) {
+        return num < 10 ? '0' + num : '' + num;
+      }
+
+      function roundVal(val) {
+        if (val === null || typeof val === 'undefined' || isNaN(val)) {
+          return '--';
+        }
+        return '' + Math.round(val);
+      }
+
+      function safeProb(val) {
+        if (val === null || typeof val === 'undefined' || isNaN(val)) {
+          return '0';
+        }
+        return '' + Math.round(val);
+      }
+
+      function getWindDirection(degrees) {
+        if (degrees === null || typeof degrees === 'undefined' || isNaN(degrees)) {
+          return '';
+        }
+        var idx = Math.round(((degrees % 360) / 45)) % 8;
+        if (idx < 0) {
+          idx += 8;
+        }
+        return WIND_DIRS_FR[idx];
+      }
+
+      /* Parse "YYYY-MM-DD" sans dépendre de Date.parse() */
+      function parseIsoDate(dateStr) {
+        var parts = dateStr.split('-');
+        if (parts.length < 3) {
+          return new Date();
+        }
+        var year = parseInt(parts[0], 10);
+        var month = parseInt(parts[1], 10) - 1;
+        var day = parseInt(parts[2], 10);
+        return new Date(year, month, day, 12, 0, 0);
+      }
+
+      function formatFullDateFr(dateObj) {
+        return DAYS_FR[dateObj.getDay()] + ' ' + dateObj.getDate() + ' ' + MONTHS_FR[dateObj.getMonth()];
+      }
+
+      function formatShortDateFr(dateObj) {
+        return dateObj.getDate() + ' ' + MONTHS_SHORT_FR[dateObj.getMonth()];
+      }
+
+      function getCurrentClockHHMM(fallbackIsoTime) {
+        var now = new Date();
+        if (!isNaN(now.getTime())) {
+          return pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+        }
+        if (fallbackIsoTime && fallbackIsoTime.length >= 16) {
+          return fallbackIsoTime.substring(11, 16);
+        }
+        return '--:--';
+      }
+
+      /* Gestion tactile + souris fiable sur Kobo Nia (touch + click sans double-feu) */
+      function bindTap(el, handler) {
+        if (!el) {
+          return;
+        }
+        var lastTouchTs = 0;
+        var moved = false;
+
+        var onTouchStart = function () {
+          moved = false;
+        };
+
+        var onTouchMove = function () {
+          moved = true;
+        };
+
+        var onTouchEnd = function (e) {
+          if (moved) {
+            return;
+          }
+          lastTouchTs = new Date().getTime();
+          if (e && e.preventDefault) {
+            e.preventDefault();
+          }
+          handler();
+          return false;
+        };
+
+        var onClick = function (e) {
+          var now = new Date().getTime();
+          if (e && e.preventDefault) {
+            e.preventDefault();
+          }
+          if (now - lastTouchTs < 500) {
+            return false;
+          }
+          handler();
+          return false;
+        };
+
+        if (el.addEventListener) {
+          el.addEventListener('touchstart', onTouchStart, false);
+          el.addEventListener('touchmove', onTouchMove, false);
+          el.addEventListener('touchend', onTouchEnd, false);
+          el.addEventListener('click', onClick, false);
+        } else {
+          el.onclick = onClick;
+        }
+      }
+
+      /* ==============================================================
+         CODES MÉTÉO WMO -> DESCRIPTIONS EN FRANÇAIS
+         ============================================================== */
+      function getWeatherLabel(code, isDay) {
+        switch (code) {
+          case 0:
+            return isDay ? 'Ciel dégagé' : 'Nuit claire';
+          case 1:
+            return isDay ? 'Peu nuageux' : 'Nuit peu nuageuse';
+          case 2:
+            return 'Partiellement nuageux';
+          case 3:
+            return 'Couvert';
+          case 45:
+            return 'Brouillard';
+          case 48:
+            return 'Brouillard givrant';
+          case 51:
+            return 'Bruine légère';
+          case 53:
+            return 'Bruine modérée';
+          case 55:
+            return 'Bruine dense';
+          case 56:
+          case 57:
+            return 'Bruine verglaçante';
+          case 61:
+            return 'Pluie faible';
+          case 63:
+            return 'Pluie modérée';
+          case 65:
+            return 'Pluie forte';
+          case 66:
+          case 67:
+            return 'Pluie verglaçante';
+          case 71:
+            return 'Neige faible';
+          case 73:
+            return 'Neige modérée';
+          case 75:
+            return 'Neige forte';
+          case 77:
+            return 'Grains de neige';
+          case 80:
+            return 'Averses faibles';
+          case 81:
+            return 'Averses modérées';
+          case 82:
+            return 'Averses fortes';
+          case 85:
+          case 86:
+            return 'Averses de neige';
+          case 95:
+            return 'Orage';
+          case 96:
+          case 99:
+            return 'Orage et grêle';
+          default:
+            return 'Temps variable';
+        }
+      }
+
+      /* ==============================================================
+         ICÔNES MÉTÉO SVG INLINE (NOIR & BLANC, TRAITS ÉPAIS E-INK)
+         ============================================================== */
+      function getRaindropSvg(size) {
+        return '<svg xmlns="http://www.w3.org/2000/svg" width="' + size + '" height="' + size + '" viewBox="0 0 16 16" class="rain-drop-inline">' +
+          '<path d="M8 1.5 C8 1.5 3 7.4 3 10.6 C3 13.3 5.2 15 8 15 C10.8 15 13 13.3 13 10.6 C13 7.4 8 1.5 8 1.5 Z" fill="#FFFFFF" stroke="#000000" stroke-width="2" stroke-linejoin="round"></path>' +
+          '</svg>';
+      }
+
+      function getWeatherIconSvg(code, isDay, size) {
+        var inner = '';
+        var cloudMain = '<path d="M18 46 H47 C52.2 46 56.5 41.8 56.5 36.5 C56.5 31.5 52.7 27.4 47.8 27 C46.2 20.2 40.1 15 32.8 15 C24.8 15 18.2 21.1 17.6 29 C13.1 29.7 9.5 33.4 9.5 38 C9.5 42.5 13.3 46 18 46 Z" fill="#FFFFFF" stroke="#000000" stroke-width="3.6" stroke-linejoin="round"></path>';
+        var cloudHighWhite = '<path d="M18 38 H47 C52 38 56 34.2 56 29.4 C56 24.8 52.4 21.1 47.8 20.7 C46.3 14.5 40.6 10 33.5 10 C26 10 19.8 15.6 19.2 22.8 C15 23.4 11.5 26.8 11.5 31 C11.5 35 14.4 38 18 38 Z" fill="#FFFFFF" stroke="#000000" stroke-width="3.6" stroke-linejoin="round"></path>';
+        var cloudHighGray = '<path d="M18 38 H47 C52 38 56 34.2 56 29.4 C56 24.8 52.4 21.1 47.8 20.7 C46.3 14.5 40.6 10 33.5 10 C26 10 19.8 15.6 19.2 22.8 C15 23.4 11.5 26.8 11.5 31 C11.5 35 14.4 38 18 38 Z" fill="#DCDCDC" stroke="#000000" stroke-width="3.6" stroke-linejoin="round"></path>';
+
+        if (code === 0) {
+          if (isDay) {
+            inner =
+              '<circle cx="32" cy="32" r="12" fill="#FFFFFF" stroke="#000000" stroke-width="3.8"></circle>' +
+              '<line x1="32" y1="7" x2="32" y2="14" stroke="#000000" stroke-width="3.8" stroke-linecap="round"></line>' +
+              '<line x1="32" y1="50" x2="32" y2="57" stroke="#000000" stroke-width="3.8" stroke-linecap="round"></line>' +
+              '<line x1="7" y1="32" x2="14" y2="32" stroke="#000000" stroke-width="3.8" stroke-linecap="round"></line>' +
+              '<line x1="50" y1="32" x2="57" y2="32" stroke="#000000" stroke-width="3.8" stroke-linecap="round"></line>' +
+              '<line x1="14.3" y1="14.3" x2="19.3" y2="19.3" stroke="#000000" stroke-width="3.8" stroke-linecap="round"></line>' +
+              '<line x1="44.7" y1="44.7" x2="49.7" y2="49.7" stroke="#000000" stroke-width="3.8" stroke-linecap="round"></line>' +
+              '<line x1="49.7" y1="14.3" x2="44.7" y2="19.3" stroke="#000000" stroke-width="3.8" stroke-linecap="round"></line>' +
+              '<line x1="19.3" y1="44.7" x2="14.3" y2="49.7" stroke="#000000" stroke-width="3.8" stroke-linecap="round"></line>';
+          } else {
+            inner =
+              '<path d="M40 14 C30 15 23 23 23 33 C23 44 32 52 43 52 C46.5 52 49.8 51 52.5 49.2 C48.2 53.6 42.1 56 35.5 56 C22.5 56 12 45.5 12 32.5 C12 20.5 21 10.7 32.8 9.2 C35.5 10.3 38 11.9 40 14 Z" fill="#E0E0E0" stroke="#000000" stroke-width="3.6" stroke-linejoin="round"></path>' +
+              '<line x1="47" y1="17" x2="47" y2="25" stroke="#000000" stroke-width="3" stroke-linecap="round"></line>' +
+              '<line x1="43" y1="21" x2="51" y2="21" stroke="#000000" stroke-width="3" stroke-linecap="round"></line>' +
+              '<circle cx="53" cy="33" r="2.3" fill="#000000"></circle>';
+          }
+        } else if (code === 1 || code === 2) {
+          if (isDay) {
+            inner =
+              '<circle cx="43" cy="22" r="9" fill="#FFFFFF" stroke="#000000" stroke-width="3.4"></circle>' +
+              '<line x1="43" y1="6" x2="43" y2="10" stroke="#000000" stroke-width="3.4" stroke-linecap="round"></line>' +
+              '<line x1="55" y1="22" x2="59" y2="22" stroke="#000000" stroke-width="3.4" stroke-linecap="round"></line>' +
+              '<line x1="51.8" y1="13.2" x2="54.8" y2="10.2" stroke="#000000" stroke-width="3.4" stroke-linecap="round"></line>' +
+              '<line x1="34.2" y1="13.2" x2="31.2" y2="10.2" stroke="#000000" stroke-width="3.4" stroke-linecap="round"></line>' +
+              '<line x1="51.8" y1="30.8" x2="54.8" y2="33.8" stroke="#000000" stroke-width="3.4" stroke-linecap="round"></line>' +
+              '<path d="M15 51 H42 C46.8 51 50.5 47.3 50.5 42.6 C50.5 38.2 47.2 34.6 42.9 34.2 C41.5 28.3 36.2 24 29.8 24 C22.8 24 17 29.3 16.5 36.2 C12.4 36.8 9 40 9 44.1 C9 48 11.7 51 15 51 Z" fill="#FFFFFF" stroke="#000000" stroke-width="3.6" stroke-linejoin="round"></path>';
+          } else {
+            inner =
+              '<path d="M47 10 C40.5 11.2 36 16.8 36 23.4 C36 30.8 42 36.5 49.5 36.5 C52 36.5 54.4 35.8 56.3 34.5 C53.4 37.5 49.2 39.2 44.6 39.2 C35.5 39.2 28.5 32.1 28.5 23.2 C28.5 15.2 34.4 8.6 42.3 7.6 C44.1 8.2 45.7 9 47 10 Z" fill="#E0E0E0" stroke="#000000" stroke-width="3.2" stroke-linejoin="round"></path>' +
+              '<path d="M15 52 H42 C46.8 52 50.5 48.3 50.5 43.6 C50.5 39.2 47.2 35.6 42.9 35.2 C41.5 29.3 36.2 25 29.8 25 C22.8 25 17 30.3 16.5 37.2 C12.4 37.8 9 41 9 45.1 C9 49 11.7 52 15 52 Z" fill="#FFFFFF" stroke="#000000" stroke-width="3.6" stroke-linejoin="round"></path>';
+          }
+        } else if (code === 3) {
+          inner =
+            '<path d="M25 36 H50 C54.2 36 57.5 32.8 57.5 28.7 C57.5 24.9 54.6 21.8 50.9 21.4 C49.6 16.3 45 12.5 39.4 12.5 C33.1 12.5 28 17.2 27.5 23.2 C24 23.8 21.2 26.6 21.2 30.2 C21.2 33.4 22.9 36 25 36 Z" fill="#DCDCDC" stroke="#000000" stroke-width="3.2" stroke-linejoin="round"></path>' +
+            '<path d="M14 50 H43 C47.8 50 51.5 46.2 51.5 41.5 C51.5 37 48.1 33.4 43.8 33 C42.3 27 36.9 22.5 30.4 22.5 C23.3 22.5 17.5 27.9 17 34.9 C12.7 35.5 9 38.8 9 43 C9 46.9 11.2 50 14 50 Z" fill="#FFFFFF" stroke="#000000" stroke-width="3.6" stroke-linejoin="round"></path>';
+        } else if (code === 45 || code === 48) {
+          inner =
+            cloudHighGray +
+            '<line x1="12" y1="45" x2="52" y2="45" stroke="#000000" stroke-width="3.8" stroke-linecap="round"></line>' +
+            '<line x1="16" y1="52" x2="48" y2="52" stroke="#000000" stroke-width="3.8" stroke-linecap="round"></line>' +
+            '<line x1="21" y1="59" x2="43" y2="59" stroke="#000000" stroke-width="3.8" stroke-linecap="round"></line>';
+        } else if (code === 51 || code === 53 || code === 55 || code === 56 || code === 57 || code === 61 || code === 80) {
+          inner =
+            cloudHighWhite +
+            '<line x1="23" y1="44" x2="20" y2="53" stroke="#000000" stroke-width="3.8" stroke-linecap="round"></line>' +
+            '<line x1="34" y1="44" x2="31" y2="53" stroke="#000000" stroke-width="3.8" stroke-linecap="round"></line>' +
+            '<line x1="45" y1="44" x2="42" y2="53" stroke="#000000" stroke-width="3.8" stroke-linecap="round"></line>';
+        } else if (code === 63 || code === 65 || code === 66 || code === 67 || code === 81 || code === 82) {
+          inner =
+            cloudHighGray +
+            '<line x1="20" y1="44" x2="16" y2="56" stroke="#000000" stroke-width="3.8" stroke-linecap="round"></line>' +
+            '<line x1="30" y1="44" x2="26" y2="58" stroke="#000000" stroke-width="3.8" stroke-linecap="round"></line>' +
+            '<line x1="40" y1="44" x2="36" y2="56" stroke="#000000" stroke-width="3.8" stroke-linecap="round"></line>' +
+            '<line x1="50" y1="44" x2="46" y2="58" stroke="#000000" stroke-width="3.8" stroke-linecap="round"></line>';
+        } else if (code === 71 || code === 73 || code === 75 || code === 77 || code === 85 || code === 86) {
+          inner =
+            cloudHighWhite +
+            '<line x1="21" y1="44" x2="21" y2="54" stroke="#000000" stroke-width="2.8" stroke-linecap="round"></line>' +
+            '<line x1="16.5" y1="46.5" x2="25.5" y2="51.5" stroke="#000000" stroke-width="2.8" stroke-linecap="round"></line>' +
+            '<line x1="25.5" y1="46.5" x2="16.5" y2="51.5" stroke="#000000" stroke-width="2.8" stroke-linecap="round"></line>' +
+            '<line x1="33" y1="48" x2="33" y2="58" stroke="#000000" stroke-width="2.8" stroke-linecap="round"></line>' +
+            '<line x1="28.5" y1="50.5" x2="37.5" y2="55.5" stroke="#000000" stroke-width="2.8" stroke-linecap="round"></line>' +
+            '<line x1="37.5" y1="50.5" x2="28.5" y2="55.5" stroke="#000000" stroke-width="2.8" stroke-linecap="round"></line>' +
+            '<line x1="45" y1="44" x2="45" y2="54" stroke="#000000" stroke-width="2.8" stroke-linecap="round"></line>' +
+            '<line x1="40.5" y1="46.5" x2="49.5" y2="51.5" stroke="#000000" stroke-width="2.8" stroke-linecap="round"></line>' +
+            '<line x1="49.5" y1="46.5" x2="40.5" y2="51.5" stroke="#000000" stroke-width="2.8" stroke-linecap="round"></line>';
+        } else if (code === 95 || code === 96 || code === 99) {
+          inner =
+            cloudHighGray +
+            '<polygon points="34,36 25,49 32,49 28,60 42,45 34,45 39,36" fill="#000000"></polygon>' +
+            '<line x1="19" y1="45" x2="16" y2="53" stroke="#000000" stroke-width="3.4" stroke-linecap="round"></line>' +
+            '<line x1="48" y1="45" x2="45" y2="53" stroke="#000000" stroke-width="3.4" stroke-linecap="round"></line>';
+        } else {
+          inner = cloudMain;
+        }
+
+        return '<svg xmlns="http://www.w3.org/2000/svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" style="display:inline-block;vertical-align:middle;max-width:100%;height:auto;">' + inner + '</svg>';
+      }
+
+      /* ==============================================================
+         MISE À JOUR DE L'INTERFACE
+         ============================================================== */
+      function setStatusNormal(timeStr) {
+        dom.statusLine.innerHTML = 'Dernière MAJ à ' + timeStr;
+      }
+
+      function setStatusLoading() {
+        dom.refreshLabel.innerHTML = 'MAJ…';
+        if (!hasLoadedData) {
+          dom.statusLine.innerHTML = 'Connexion en cours…';
+        }
+      }
+
+      function setStatusOffline() {
+        dom.refreshLabel.innerHTML = 'Actualiser';
+        if (hasLoadedData) {
+          dom.statusLine.innerHTML = '<span class="status-offline">Hors ligne · Dernière MAJ à ' + lastSuccessTimeStr + '</span>';
+        } else {
+          dom.statusLine.innerHTML = '<span class="status-offline">Hors ligne</span>';
+          dom.weatherContent.style.display = 'none';
+          dom.emptyBanner.style.display = 'block';
+          dom.emptyTitle.innerHTML = 'Hors ligne';
+          dom.emptySub.innerHTML = 'Impossible de joindre Open-Meteo.<br>Vérifiez le Wi-Fi puis touchez « Actualiser ».';
+        }
+      }
+
+      function findCurrentHourIndex(hourlyTimes, currentIsoTime) {
+        if (!hourlyTimes || !hourlyTimes.length || !currentIsoTime) {
+          return 0;
+        }
+        var targetPrefix = currentIsoTime.substring(0, 13);
+        for (var i = 0; i < hourlyTimes.length; i++) {
+          if (hourlyTimes[i] && hourlyTimes[i].substring(0, 13) === targetPrefix) {
+            return i;
+          }
+        }
+        return 0;
+      }
+
+      function updateCityTabs() {
+        dom.cityHeading.innerHTML = CONFIG.locations[activeLocationIdx].name;
+
+        for (var i = 0; i < tabElements.length && i < CONFIG.locations.length; i++) {
+          var el = tabElements[i];
+          var loc = CONFIG.locations[i];
+          var isActive = (i === activeLocationIdx);
+
+          el.className = isActive ? 'city-tab city-tab-active' : 'city-tab';
+
+          if (!isActive && cachedLocationsData[i] && cachedLocationsData[i].current) {
+            el.innerHTML = loc.name + '<span class="city-tab-temp">· ' + roundVal(cachedLocationsData[i].current.temperature_2m) + '°</span>';
+          } else {
+            el.innerHTML = loc.name;
+          }
+        }
+      }
+
+      function selectLocation(index) {
+        if (index < 0 || index >= CONFIG.locations.length) {
+          return;
+        }
+        if (activeLocationIdx === index) {
+          return;
+        }
+        activeLocationIdx = index;
+        updateCityTabs();
+        if (cachedLocationsData[activeLocationIdx]) {
+          renderWeather(cachedLocationsData[activeLocationIdx]);
+        }
+      }
+
+      function renderWeather(data) {
+        var current = data.current;
+        var hourly = data.hourly;
+        var daily = data.daily;
+
+        if (!current || !hourly || !daily) {
+          setStatusOffline();
+          return;
+        }
+
+        /* Afficher le tableau de bord principal */
+        dom.emptyBanner.style.display = 'none';
+        dom.weatherContent.style.display = 'block';
+
+        /* En-tête : Onglets communes + Date complète du jour */
+        updateCityTabs();
+        var todayDate = (daily.time && daily.time.length > 0) ? parseIsoDate(daily.time[0]) : new Date();
+        dom.currentDate.innerHTML = formatFullDateFr(todayDate);
+
+        /* Météo actuelle (Hero) */
+        var isDayNow = current.is_day === 1;
+        dom.heroIcon.innerHTML = getWeatherIconSvg(current.weather_code, isDayNow, 168);
+        dom.currentTemp.innerHTML = roundVal(current.temperature_2m);
+        dom.currentDesc.innerHTML = getWeatherLabel(current.weather_code, isDayNow);
+
+        /* Bandeau des 4 métriques du jour */
+        dom.metricFeels.innerHTML = roundVal(current.apparent_temperature) + '°C';
+
+        var todayMin = (daily.temperature_2m_min && daily.temperature_2m_min.length > 0) ? roundVal(daily.temperature_2m_min[0]) : '--';
+        var todayMax = (daily.temperature_2m_max && daily.temperature_2m_max.length > 0) ? roundVal(daily.temperature_2m_max[0]) : '--';
+        dom.metricMinMax.innerHTML = todayMin + '° / ' + todayMax + '°';
+
+        var windDir = getWindDirection(current.wind_direction_10m);
+        dom.metricWindLabel.innerHTML = windDir ? ('Vent · ' + windDir) : 'Vent';
+        dom.metricWind.innerHTML = roundVal(current.wind_speed_10m) + ' km/h';
+
+        var rainToday = (daily.precipitation_probability_max && daily.precipitation_probability_max.length > 0)
+          ? safeProb(daily.precipitation_probability_max[0])
+          : '0';
+        dom.metricRain.innerHTML = rainToday + ' %';
+
+        /* Prévisions des 4 prochains créneaux fixes (00:00, 03:00, 06:00, 09:00, 12:00, 15:00, 18:00, 21:00) */
+        var baseHourIdx = findCurrentHourIndex(hourly.time, current.time);
+        var todayIsoDate = (daily.time && daily.time.length > 0) ? daily.time[0] : '';
+        var fixedIndices = [];
+        for (var k = baseHourIdx + 1; k < hourly.time.length && fixedIndices.length < 4; k++) {
+          if (hourly.time[k] && hourly.time[k].length >= 13) {
+            var slotHour = parseInt(hourly.time[k].substring(11, 13), 10);
+            if (!isNaN(slotHour) && (slotHour % 3 === 0)) {
+              fixedIndices.push(k);
+            }
+          }
+        }
+
+        var hourlyHtml = '';
+        var dropSmall = getRaindropSvg(13);
+
+        for (var h = 0; h < 4; h++) {
+          var cellClass = (h === 3) ? 'hourly-cell hourly-cell-last' : 'hourly-cell';
+
+          if (h < fixedIndices.length) {
+            var idx = fixedIndices[h];
+            var isoH = hourly.time[idx];
+            var hourLabel = (isoH && isoH.length >= 13) ? (isoH.substring(11, 13) + ':00') : '--:00';
+            var dayTag = (todayIsoDate && isoH.substring(0, 10) !== todayIsoDate) ? 'Demain' : 'Aujourd\'hui';
+            var hTemp = roundVal(hourly.temperature_2m[idx]);
+            var hCode = hourly.weather_code[idx];
+            var hIsDay = (hourly.is_day && hourly.is_day.length > idx) ? (hourly.is_day[idx] === 1) : true;
+            var hRain = (hourly.precipitation_probability && hourly.precipitation_probability.length > idx)
+              ? safeProb(hourly.precipitation_probability[idx])
+              : '0';
+
+            hourlyHtml +=
+              '<td class="' + cellClass + '">' +
+                '<div class="hourly-time">' + hourLabel + '</div>' +
+                '<div class="hourly-offset">' + dayTag + '</div>' +
+                '<div class="hourly-icon">' + getWeatherIconSvg(hCode, hIsDay, 52) + '</div>' +
+                '<div class="hourly-temp">' + hTemp + '°C</div>' +
+                '<div class="hourly-rain">' + dropSmall + hRain + ' %</div>' +
+              '</td>';
+          } else {
+            hourlyHtml += '<td class="' + cellClass + '"><div class="hourly-time">--:00</div></td>';
+          }
+        }
+        dom.hourlyContainer.innerHTML = '<table class="hourly-table"><tr>' + hourlyHtml + '</tr></table>';
+
+        /* Prévisions des 3 prochains jours (J+1, J+2, J+3) */
+        var dailyHtml = '';
+        var dropMed = getRaindropSvg(14);
+        var maxDays = Math.min(4, daily.time.length);
+
+        for (var d = 1; d < maxDays; d++) {
+          var rowClass = (d === maxDays - 1) ? 'daily-row daily-row-last' : 'daily-row';
+          var dDate = parseIsoDate(daily.time[d]);
+          var dName = DAYS_FR[dDate.getDay()];
+          var dShort = formatShortDateFr(dDate);
+          var dCode = daily.weather_code[d];
+          var dDesc = getWeatherLabel(dCode, true);
+          var dRain = (daily.precipitation_probability_max && daily.precipitation_probability_max.length > d)
+            ? safeProb(daily.precipitation_probability_max[d])
+            : '0';
+          var dMin = roundVal(daily.temperature_2m_min[d]);
+          var dMax = roundVal(daily.temperature_2m_max[d]);
+
+          dailyHtml +=
+            '<tr class="' + rowClass + '">' +
+              '<td class="daily-day-cell">' +
+                '<div class="daily-day-name">' + dName + '</div>' +
+                '<div class="daily-day-date">' + dShort + '</div>' +
+              '</td>' +
+              '<td class="daily-icon-cell">' + getWeatherIconSvg(dCode, true, 46) + '</td>' +
+              '<td class="daily-desc-cell">' + dDesc + '</td>' +
+              '<td class="daily-rain-cell">' + dropMed + dRain + ' %</td>' +
+              '<td class="daily-temp-cell">' +
+                '<span class="temp-min">' + dMin + '°</span>' +
+                '<span class="temp-sep">/</span>' +
+                '<span class="temp-max">' + dMax + '°</span>' +
+              '</td>' +
+            '</tr>';
+        }
+        dom.dailyContainer.innerHTML = '<table class="daily-table">' + dailyHtml + '</table>';
+
+        dom.refreshLabel.innerHTML = 'Actualiser';
+      }
+
+      function handleApiPayload(parsed) {
+        var isArr = Object.prototype.toString.call(parsed) === '[object Array]';
+        var results = isArr ? parsed : [parsed];
+
+        if (!results.length || !results[0] || !results[0].current) {
+          setStatusOffline();
+          return;
+        }
+
+        cachedLocationsData = results;
+        if (activeLocationIdx >= cachedLocationsData.length) {
+          activeLocationIdx = 0;
+        }
+
+        hasLoadedData = true;
+        lastSuccessTimeStr = getCurrentClockHHMM(cachedLocationsData[activeLocationIdx].current.time);
+        renderWeather(cachedLocationsData[activeLocationIdx]);
+        setStatusNormal(lastSuccessTimeStr);
+      }
+
+      /* ==============================================================
+         REQUÊTE OPEN-METEO (XMLHttpRequest strictement ES5, multi-communes)
+         ============================================================== */
+      function buildApiUrl() {
+        var lats = [];
+        var lons = [];
+        for (var i = 0; i < CONFIG.locations.length; i++) {
+          lats.push(CONFIG.locations[i].latitude);
+          lons.push(CONFIG.locations[i].longitude);
+        }
+        return 'https://api.open-meteo.com/v1/forecast' +
+          '?latitude=' + lats.join(',') +
+          '&longitude=' + lons.join(',') +
+          '&current=temperature_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,wind_direction_10m' +
+          '&hourly=temperature_2m,precipitation_probability,weather_code,is_day' +
+          '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
+          '&timezone=' + encodeURIComponent(CONFIG.timezone) +
+          '&forecast_days=4';
+      }
+
+      function fetchWeather() {
+        if (isRequestInFlight) {
+          return;
+        }
+        isRequestInFlight = true;
+        setStatusLoading();
+
+        var xhr = new XMLHttpRequest();
+        var finished = false;
+        var timeoutId = null;
+
+        function cleanupTimer() {
+          if (timeoutId !== null) {
+            window.clearTimeout(timeoutId);
+            timeoutId = null;
+          }
+        }
+
+        function handleFailure() {
+          if (finished) {
+            return;
+          }
+          finished = true;
+          cleanupTimer();
+          isRequestInFlight = false;
+          xhr = null;
+          setStatusOffline();
+        }
+
+        xhr.onreadystatechange = function () {
+          if (xhr && xhr.readyState === 4) {
+            if (finished) {
+              return;
+            }
+            if (xhr.status >= 200 && xhr.status < 300) {
+              var responseText = xhr.responseText;
+              finished = true;
+              cleanupTimer();
+              isRequestInFlight = false;
+              xhr = null;
+              try {
+                var parsed = JSON.parse(responseText);
+                handleApiPayload(parsed);
+              } catch (err) {
+                setStatusOffline();
+              }
+            } else {
+              handleFailure();
+            }
+          }
+        };
+
+        xhr.onerror = handleFailure;
+        xhr.ontimeout = handleFailure;
+
+        try {
+          xhr.open('GET', buildApiUrl(), true);
+          try {
+            xhr.timeout = CONFIG.requestTimeoutMs;
+          } catch (ignoreErr) {
+            /* Certains anciens QtWebKit n'autorisent pas xhr.timeout */
+          }
+          timeoutId = window.setTimeout(function () {
+            if (!finished) {
+              try {
+                if (xhr) {
+                  xhr.abort();
+                }
+              } catch (abortErr) {
+                /* Ignorer erreur d'annulation */
+              }
+              handleFailure();
+            }
+          }, CONFIG.requestTimeoutMs);
+          xhr.send(null);
+        } catch (err) {
+          handleFailure();
+        }
+      }
+
+      /* ==============================================================
+         INITIALISATION
+         ============================================================== */
+      function init() {
+        updateCityTabs();
+
+        /* État initial propre avant première réponse */
+        dom.weatherContent.style.display = 'none';
+        dom.emptyBanner.style.display = 'block';
+
+        /* Liaisons tactiles statiques (jamais détruites par innerHTML) */
+        bindTap(dom.cityTab0, function () {
+          selectLocation(0);
+        });
+        bindTap(dom.cityTab1, function () {
+          selectLocation(1);
+        });
+        bindTap(dom.refreshBtn, function () {
+          fetchWeather();
+        });
+
+        /* Filet de sécurité via ancre (#avully / #geneve / #refresh) pour le lecteur HTML Kobo */
+        var onHashChange = function () {
+          var hash = window.location.hash;
+          if (hash === '#avully') {
+            selectLocation(0);
+          } else if (hash === '#geneve') {
+            selectLocation(1);
+          } else if (hash === '#refresh') {
+            fetchWeather();
+          }
+        };
+        if (window.addEventListener) {
+          window.addEventListener('hashchange', onHashChange, false);
+        } else {
+          window.onhashchange = onHashChange;
+        }
+
+        /* Premier chargement immédiat + rafraîchissement toutes les 30 minutes */
+        fetchWeather();
+        window.setInterval(function () {
+          fetchWeather();
+        }, CONFIG.refreshIntervalMs);
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
