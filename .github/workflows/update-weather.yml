@@ -1,0 +1,80 @@
+name: Meteo PNG pour Kobo Nia
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Rush matinal 06h30-07h10 heure suisse (couvre heure d'hiver UTC+1 et heure d'été UTC+2)
+    - cron: '5,15,25,35,45,55 4-6 * * *'
+    # Journée 06h00 puis 07h30-21h00 heure suisse (lancé 5 min avant chaque réveil Kobo)
+    - cron: '25,55 3-20 * * *'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  check-window:
+    runs-on: ubuntu-latest
+    outputs:
+      should_run: ${{ steps.check.outputs.should_run }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Vérifier plage horaire suisse (05h45-21h15)
+        id: check
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if python3 scripts/generate_weather.py --check-schedule; then
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Pause nocturne (21h15-05h45 heure suisse) — rien à générer."
+            echo "should_run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  build-and-deploy:
+    needs: check-window
+    if: needs.check-window.outputs.should_run == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Installer rsvg-convert, police DejaVu et Pillow
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq librsvg2-bin fonts-dejavu-core python3-pil
+
+      - name: Générer meteo.svg et meteo.png (758x1024 niveaux de gris)
+        run: |
+          mkdir -p public
+          python3 scripts/generate_weather.py public
+          if [ -f index.html ]; then
+            cp index.html public/index.html
+          elif [ -f netlify-deploy/index.html ]; then
+            cp netlify-deploy/index.html public/index.html
+          fi
+          ls -lh public/
+
+      - name: Configurer GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Préparer l'artefact Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - name: Publier sur GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
