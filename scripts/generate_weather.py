@@ -108,16 +108,33 @@ def format_short_date_fr(d):
     return "{} {}".format(d.day, MONTHS_SHORT_FR[d.month - 1])
 
 
+def snap_display_hhmm(dt):
+    """Arrondit l'heure affichee (MAJ HH:MM) au creneau rond le plus proche :
+    - toutes les 10 min entre 06:25 et 07:14 (06:30, 06:40, 06:50, 07:00, 07:10)
+    - toutes les 30 min le reste du temps (06:00, 07:30, 08:00, ..., 21:00)
+    """
+    total_min = dt.hour * 60 + dt.minute
+    if 385 <= total_min <= 434:
+        snapped = ((total_min + 5) // 10) * 10
+    else:
+        snapped = (((total_min + 15) // 30) * 30) % 1440
+    return "{:02d}:{:02d}".format(snapped // 60, snapped % 60)
+
+
 def now_local_hhmm(fallback_iso):
     if ZoneInfo is not None:
         try:
             now = datetime.datetime.now(ZoneInfo(TIMEZONE))
-            return now.strftime("%H:%M")
+            return snap_display_hhmm(now)
         except Exception:
             pass
     if fallback_iso and len(fallback_iso) >= 16:
-        return fallback_iso[11:16]
-    return datetime.datetime.now().strftime("%H:%M")
+        try:
+            hh, mm = int(fallback_iso[11:13]), int(fallback_iso[14:16])
+            return snap_display_hhmm(datetime.datetime(2000, 1, 1, hh, mm))
+        except Exception:
+            return fallback_iso[11:16]
+    return snap_display_hhmm(datetime.datetime.now())
 
 
 def weather_label_fr(code, is_day):
